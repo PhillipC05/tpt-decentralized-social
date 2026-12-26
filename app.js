@@ -16,6 +16,7 @@ const credentialsRoutes = require('./routes/credentials');
 const governanceRoutes = require('./routes/governance');
 const e2eRoutes = require('./routes/e2e');
 const anchorRoutes = require('./routes/anchors');
+const activityPubRoutes = require('./routes/activitypub');
 const { corsHeaders } = require('./utils/auth');
 
 const app = express();
@@ -53,6 +54,8 @@ app.use('/api/credentials', credentialsRoutes);
 app.use('/api/governance', governanceRoutes);
 app.use('/api/e2e', e2eRoutes);
 app.use('/api/anchors', anchorRoutes);
+// ActivityPub (read-only) lives at the site root, as the protocol expects
+app.use(activityPubRoutes);
 app.use('/api/account', accountRoutes);
 
 // Machine-readable API description (see docs/openapi.json)
