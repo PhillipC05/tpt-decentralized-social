@@ -10,6 +10,8 @@ const postsRoutes = require('./routes/posts');
 const adminRoutes = require('./routes/admin');
 const accountRoutes = require('./routes/account');
 const { router: paymentsRoutes, handleWebhook } = require('./routes/payments');
+const { router: paypalRoutes, handlePaypalWebhook } = require('./routes/paypal');
+const { router: paddleRoutes, handlePaddleWebhook } = require('./routes/paddle');
 const { corsHeaders } = require('./utils/auth');
 
 const app = express();
@@ -28,6 +30,8 @@ app.use((req, res, next) => {
 // Stripe webhook: the signature covers the exact raw bytes, so this must run
 // before express.json() parses the body.
 app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), handleWebhook);
+// Paddle signs the exact raw bytes too
+app.post('/api/payments/paddle/webhook', express.raw({ type: '*/*' }), handlePaddleWebhook);
 
 // JSON body parsing
 app.use(express.json());
@@ -36,6 +40,10 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postsRoutes);
 app.use('/api/admin', adminRoutes);
+// Provider routes come before the Stripe router, which applies its own middleware to /api/payments
+app.use('/api/payments/paypal', paypalRoutes);
+app.post('/api/payments/paypal/webhook', handlePaypalWebhook);
+app.use('/api/payments/paddle', paddleRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/account', accountRoutes);
 
