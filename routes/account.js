@@ -193,4 +193,94 @@ router.get('/did', async (req, res) => {
   }
 });
 
+// GET /api/account/profile - the profile fields the user chooses to publish
+router.get('/profile', async (req, res) => {
+  try {
+    const row = (await db.query('SELECT profile FROM users WHERE id = $1', [req.user.userId])).rows[0];
+    if (!row) return res.status(401).json({ error: 'User not found' });
+    return res.status(200).json({ profile: row.profile || {} });
+  } catch (err) {
+    console.error('Failed to load profile:', err);
+    return res.status(500).json({ error: 'Failed to load profile' });
+  }
+});
+
+// PUT /api/account/profile - replaces the profile. Every field is optional; omitted fields are cleared.
+// Only these fields are published (dashboard and ActivityPub actor). Nothing else is copied out.
+const PROFILE_FIELDS = { displayName: 64, bio: 280, website: 200 };
+router.put('/profile', async (req, res) => {
+  const input = req.body || {};
+  const profile = {};
+  for (const [key, max] of Object.entries(PROFILE_FIELDS)) {
+    const value = input[key];
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value !== 'string' || value.length > max) {
+      return res.status(400).json({ error: `${key} must be text, at most ${max} characters` });
+    }
+    if (key === 'website') {
+      let url;
+      try { url = new URL(value); } catch { return res.status(400).json({ error: 'website must be a valid URL' }); }
+      if (url.protocol !== 'https:') return res.status(400).json({ error: 'website must be an https URL' });
+      profile.website = url.toString();
+    } else {
+      profile[key] = value.trim();
+    }
+  }
+  try {
+    await db.query('UPDATE users SET profile = $2, updated_at = NOW() WHERE id = $1', [req.user.userId, JSON.stringify(profile)]);
+    return res.status(200).json({ profile });
+  } catch (err) {
+    console.error('Failed to save profile:', err);
+    return res.status(500).json({ error: 'Failed to save profile' });
+  }
+});
+
+// Enterprise white-label settings. Only Enterprise accounts may set them.
+const { currentPlan } = require('../utils/plans');
+const BRAND_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+// GET /api/account/branding
+router.get('/branding', async (req, res) => {
+  try {
+    const row = (await db.query('SELECT branding FROM users WHERE id = $1', [req.user.userId])).rows[0];
+    if (!row) return res.status(401).json({ error: 'User not found' });
+    return res.status(200).json({ branding: row.branding || null });
+  } catch (err) {
+    console.error('Failed to load branding:', err);
+    return res.status(500).json({ error: 'Failed to load branding' });
+  }
+});
+
+// PUT /api/account/branding  body: { name, logoUrl?, primaryColor? }
+router.put('/branding', async (req, res) => {
+  try {
+    const { plan } = await currentPlan(req.user.userId);
+    if (plan !== 'enterprise') {
+      return res.status(403).json({ error: 'White-label branding is part of the Enterprise plan' });
+    }
+    const { name, logoUrl, primaryColor } = req.body || {};
+    if (typeof name !== 'string' || name.trim().length === 0 || name.length > 64) {
+      return res.status(400).json({ error: 'name is required (at most 64 characters)' });
+    }
+    const branding = { name: name.trim() };
+    if (logoUrl !== undefined && logoUrl !== null && logoUrl !== '') {
+      let url;
+      try { url = new URL(logoUrl); } catch { return res.status(400).json({ error: 'logoUrl must be a valid URL' }); }
+      if (url.protocol !== 'https:') return res.status(400).json({ error: 'logoUrl must be an https URL' });
+      branding.logoUrl = url.toString();
+    }
+    if (primaryColor !== undefined && primaryColor !== null && primaryColor !== '') {
+      if (typeof primaryColor !== 'string' || !BRAND_COLOR.test(primaryColor)) {
+        return res.status(400).json({ error: 'primaryColor must be a hex colour such as #1a73e8' });
+      }
+      branding.primaryColor = primaryColor.toLowerCase();
+    }
+    await db.query('UPDATE users SET branding = $2, updated_at = NOW() WHERE id = $1', [req.user.userId, JSON.stringify(branding)]);
+    return res.status(200).json({ branding });
+  } catch (err) {
+    console.error('Failed to save branding:', err);
+    return res.status(500).json({ error: 'Failed to save branding' });
+  }
+});
+
 module.exports = router;

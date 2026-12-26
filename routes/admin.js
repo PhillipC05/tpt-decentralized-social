@@ -290,4 +290,30 @@ router.get('/analytics/revenue', requirePermission('users:read'), async (req, re
   }
 });
 
+// POST /api/admin/users/:id/role  body: { role: 'user' | 'admin' }
+// The only API that changes a role. Every change is written to admin_audit. Admins cannot change
+// their own role, so an admin cannot lock the platform out by demoting themselves.
+const ROLES = ['user', 'admin'];
+router.post('/users/:id/role', requirePermission('users:manage'), async (req, res) => {
+  const targetId = Number(req.params.id);
+  const { role } = req.body || {};
+  if (!Number.isInteger(targetId) || targetId <= 0) return res.status(400).json({ error: 'Invalid user id' });
+  if (!ROLES.includes(role)) return res.status(400).json({ error: "role must be 'user' or 'admin'" });
+  if (targetId === req.user.userId) return res.status(400).json({ error: 'You cannot change your own role' });
+  try {
+    const before = (await db.query('SELECT role FROM users WHERE id = $1', [targetId])).rows[0];
+    if (!before) return res.status(404).json({ error: 'User not found' });
+    if (before.role === role) return res.status(200).json({ userId: targetId, role, changed: false });
+    await db.query('UPDATE users SET role = $2, updated_at = NOW() WHERE id = $1', [targetId, role]);
+    await db.query(
+      `INSERT INTO admin_audit (actor_id, action, target_user_id, detail) VALUES ($1, 'set_role', $2, $3)`,
+      [req.user.userId, targetId, JSON.stringify({ from: before.role, to: role })]
+    );
+    return res.status(200).json({ userId: targetId, role, changed: true });
+  } catch (err) {
+    console.error('Failed to change role:', err);
+    return res.status(500).json({ error: 'Failed to change role' });
+  }
+});
+
 module.exports = router;
