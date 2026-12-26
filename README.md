@@ -95,6 +95,17 @@ These are the variables the modules started by `server.js` (`app.js`, `routes/`,
 | `MAILGUN_API_KEY` | unset | Mailgun API key. Used when SMTP is not configured or fails |
 | `MAILGUN_DOMAIN` | unset | Mailgun sending domain |
 | `ENCRYPTION_KEY` | unset (**required**) | 64 hex characters (`openssl rand -hex 32`). Encrypts user private keys and post text at rest. Registration and posting fail without it. Keep it safe: losing it makes stored keys unreadable |
+| `APP_BASE_URL` | the request host | Public base URL, for ActivityPub identifiers and PayPal return links, for example `https://social.example` |
+| `IPFS_PUBLIC_GATEWAYS` | `https://ipfs.io/ipfs/` | Comma-separated public gateways listed by `GET /api/posts/:id/distribution` |
+| `ANTHROPIC_API_KEY` | unset | Enables Claude-based tag suggestions (`claude-haiku-5-5`). Post text is sent to the Claude API when set. Without it, a local method is used and nothing leaves the server |
+| `PAYPAL_CLIENT_ID` | unset | PayPal REST app client id. PayPal purchases are refused (503) without it |
+| `PAYPAL_CLIENT_SECRET` | unset | PayPal REST app secret |
+| `PAYPAL_WEBHOOK_ID` | unset | Webhook id from the PayPal dashboard. Webhooks are refused without it |
+| `PAYPAL_MODE` | `sandbox` | `sandbox` or `live` |
+| `PADDLE_API_KEY` | unset | Paddle Billing API key. Paddle purchases are refused (503) without it |
+| `PADDLE_WEBHOOK_SECRET` | unset | Paddle notification secret used for the `Paddle-Signature` check |
+| `PADDLE_ENV` | `sandbox` | `sandbox` or `production` |
+| `PADDLE_PRICE_BASIC_MONTHLY`, `PADDLE_PRICE_BASIC_ANNUAL`, `PADDLE_PRICE_PRO_MONTHLY`, `PADDLE_PRICE_PRO_ANNUAL` | unset | Paddle price ids, one per plan and period |
 
 #### Other variables in `.env.example`
 
@@ -262,6 +273,26 @@ tpt-social/
 - `GET /api/admin/analytics/daily?days=30` (requires `users:read`) returns one row per day for the last 1 to 365 days (default 30, today included): new users, new posts and new subscriptions. Days with nothing are returned as 0. Counts only
 - `GET /api/admin/analytics/retention?weeks=12&after=7` (requires `users:read`) returns one row per signup week (Monday start, zero-filled): signups and how many of them created a post at least `after` days (1 to 90, default 7) after signing up. Only users who signed up at least `after` days ago are counted, so every counted user has had the full window. Counts and rates only
 - `GET /api/admin/analytics/revenue?days=30` (requires `users:read`) returns daily gross crypto revenue in USDC, by the day each purchase was paid, with exact base-unit totals. Refunds of matched purchases are not recorded in the database, so this is gross, not net
+
+### Identity, messaging and governance
+- `GET /api/credentials/plan` issues a W3C verifiable credential (`PlanCredential`) about your did:key, signed by the platform's own Ed25519 key. `POST /api/credentials/verify` checks any credential offline against its proof; `GET /api/credentials/issuer` returns the platform DID
+- `PUT /api/e2e/public-key` registers your P-256 public key. Messages are encrypted in the browser with `static/js/e2e.js` before they are sent; `POST /api/e2e/messages` stores ciphertext only, and the private key never leaves the browser
+- `GET`/`PUT /api/account/profile` sets the profile fields you publish (display name, bio, https website). Only those fields are published
+- `POST /api/admin/users/:id/role` is the only role-change API. Each change is written to an audit table, and admins cannot change their own role
+- `GET /api/governance/proposals` lists proposals. Admins with `governance:manage` create them. Verified users vote yes, no or abstain once while a proposal is open; results are counts
+- `POST /api/anchors` (admin) writes a daily Merkle root over that day's public post hashes. `GET /api/anchors/:day/proof?hash=` returns an inclusion proof. Roots are not written to a blockchain
+- ActivityPub, read-only: `/.well-known/webfinger`, `/users/:username` (actor with the account's RSA public key) and `/users/:username/outbox` (public posts only). There is no inbox
+- Enterprise accounts can set white-label branding: `GET`/`PUT /api/account/branding`
+
+### Payments by PayPal and Paddle
+- `POST /api/payments/paypal/orders` and `POST /api/payments/paypal/orders/:id/capture` sell one monthly or annual period of Basic or Pro. The webhook at `POST /api/payments/paypal/webhook` is a second route to the same grant
+- `POST /api/payments/paddle/checkout` returns a Paddle checkout URL. `POST /api/payments/paddle/webhook` grants a period when a transaction completes
+- A provider event grants at most once (table `payment_events`). Periods stack like crypto periods
+
+### Posts, tags and distribution
+- `GET /api/posts` accepts `limit` (1 to 100) and `before`; the `X-Next-Cursor` header gives the next page
+- `POST /api/posts/suggest-tags` suggests tags. With `ANTHROPIC_API_KEY`, the post text is sent to the Claude API; without it, nothing leaves the server
+- `GET /api/posts/:id/distribution` returns a pinned post's CID and public gateway links. Content is checked against the CID, so any node serving it can be verified
 
 ## 💰 Subscription & Payments
 

@@ -5,63 +5,144 @@
     "version": "1.0.0",
     "description": "Authenticate with `Authorization: Bearer <token>`. Tokens come from login and are tied to a server-side session that ends on logout, after 30 minutes without activity (SESSION_IDLE_MINUTES), or after 24 hours."
   },
-  "servers": [{ "url": "/" }],
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
   "components": {
     "securitySchemes": {
-      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
     },
     "schemas": {
       "Error": {
         "type": "object",
-        "properties": { "error": { "type": "string" } },
-        "required": ["error"]
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
       },
       "Message": {
         "type": "object",
-        "properties": { "message": { "type": "string" } },
-        "required": ["message"]
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
       },
       "Credentials": {
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "properties": {
-          "email": { "type": "string", "format": "email" },
-          "password": { "type": "string" },
-          "code": { "type": "string", "description": "Six-digit authenticator code, or a recovery code, when MFA is enabled" }
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "Six-digit authenticator code, or a recovery code, when MFA is enabled"
+          }
         }
       },
       "Session": {
         "type": "object",
         "properties": {
-          "token": { "type": "string" },
-          "userId": { "type": "integer" },
-          "publicKey": { "type": "string" }
+          "token": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "publicKey": {
+            "type": "string"
+          }
         }
       },
       "Post": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" },
-          "user_id": { "type": "integer" },
-          "author_name": { "type": "string" },
-          "content": { "type": "string" },
-          "content_hash": { "type": "string", "description": "SHA-256 of content (hex). Content cannot be changed after creation." },
-          "cid": { "type": "string", "nullable": true, "description": "IPFS CIDv1 of the content when pinned; null if IPFS is not configured or the node was unreachable" },
-          "is_public": { "type": "boolean" },
-          "tags": { "type": "array", "items": { "type": "string" } },
-          "created_at": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string",
+            "description": "SHA-256 of content (hex). Content cannot be changed after creation."
+          },
+          "cid": {
+            "type": "string",
+            "nullable": true,
+            "description": "IPFS CIDv1 of the content when pinned; null if IPFS is not configured or the node was unreachable"
+          },
+          "is_public": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "User": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" },
-          "email": { "type": "string" },
-          "username": { "type": "string" },
-          "role": { "type": "string", "enum": ["user", "admin"] },
-          "email_verified": { "type": "boolean" },
-          "public_key": { "type": "string" },
-          "created_at": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "integer"
+          },
+          "email": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin"
+            ]
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       }
     }
@@ -69,518 +150,3151 @@
   "paths": {
     "/api/auth/register": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Create an account. A verification email is sent; no token is issued until it is confirmed.",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object",
-            "required": ["email", "password", "username"],
-            "properties": {
-              "email": { "type": "string", "format": "email" },
-              "password": { "type": "string", "minLength": 8 },
-              "username": { "type": "string", "pattern": "^[A-Za-z0-9_]{3,30}$" }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "username"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_]{3,30}$"
+                  }
+                }
+              }
             }
-          } } }
+          }
         },
         "responses": {
-          "201": { "description": "Account created", "content": { "application/json": { "schema": {
-            "type": "object",
-            "properties": {
-              "userId": { "type": "integer" },
-              "publicKey": { "type": "string" },
-              "emailVerificationRequired": { "type": "boolean" },
-              "message": { "type": "string" }
+          "201": {
+            "description": "Account created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "integer"
+                    },
+                    "publicKey": {
+                      "type": "string"
+                    },
+                    "emailVerificationRequired": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
             }
-          } } } },
-          "400": { "description": "Invalid input", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "409": { "description": "Email or username already in use", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email or username already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/auth/verify-email": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Confirm an email address with the emailed token. Single use, valid for 24 hours.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["token"], "properties": { "token": { "type": "string" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Verified", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "400": { "description": "Invalid, used or expired link", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid, used or expired link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/auth/resend-verification": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Send a new verification link. Gives the same answer whether or not an unverified account exists. Rate limited.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["email"], "properties": { "email": { "type": "string", "format": "email" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Request accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "400": { "description": "Invalid email", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "429": { "description": "Too many requests" }
+          "200": {
+            "description": "Request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
         }
       }
     },
     "/api/auth/login": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Log in and start a session. Verified email required; a second factor is required when MFA is enabled. Rate limited to 5 attempts per 15 minutes per IP and email.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Logged in", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Session" } } } },
-          "401": { "description": "Invalid credentials, or a missing or wrong MFA code (mfaRequired is true)" },
-          "403": { "description": "Email not verified", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "429": { "description": "Too many attempts" }
+          "200": {
+            "description": "Logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials, or a missing or wrong MFA code (mfaRequired is true)"
+          },
+          "403": {
+            "description": "Email not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
         }
       }
     },
     "/api/auth/logout": {
       "post": {
-        "tags": ["auth"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "End the current session. Other sessions are unaffected.",
         "responses": {
-          "200": { "description": "Logged out", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "Logged out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/auth/me": {
       "get": {
-        "tags": ["auth"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "The signed-in user's profile",
         "responses": {
-          "200": { "description": "Profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "Profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/auth/forgot-password": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Request a password reset link (valid one hour). Same answer for every address. Rate limited.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["email"], "properties": { "email": { "type": "string", "format": "email" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Request accepted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "400": { "description": "Invalid email" },
-          "429": { "description": "Too many requests" }
+          "200": {
+            "description": "Request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid email"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
         }
       }
     },
     "/api/auth/reset-password": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Set a new password with the emailed token. Single use. Ends every existing session for the account.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["token", "password"],
-          "properties": { "token": { "type": "string" }, "password": { "type": "string", "minLength": 8 } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "password"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Password changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "400": { "description": "Invalid, used or expired token, or weak password" }
+          "200": {
+            "description": "Password changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid, used or expired token, or weak password"
+          }
         }
       }
     },
     "/api/auth/mfa/setup": {
       "post": {
-        "tags": ["mfa"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "mfa"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Create an MFA secret. MFA is not active until confirmed with /mfa/enable.",
         "responses": {
-          "200": { "description": "Secret and authenticator URI", "content": { "application/json": { "schema": {
-            "type": "object",
-            "properties": { "secret": { "type": "string" }, "otpauthUri": { "type": "string" }, "message": { "type": "string" } }
-          } } } },
-          "409": { "description": "MFA already enabled" }
+          "200": {
+            "description": "Secret and authenticator URI",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "type": "string"
+                    },
+                    "otpauthUri": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MFA already enabled"
+          }
         }
       }
     },
     "/api/auth/mfa/enable": {
       "post": {
-        "tags": ["mfa"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "mfa"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Turn MFA on after confirming an authenticator code. Returns recovery codes once.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["code"], "properties": { "code": { "type": "string" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "MFA enabled", "content": { "application/json": { "schema": {
-            "type": "object",
-            "properties": { "message": { "type": "string" }, "recoveryCodes": { "type": "array", "items": { "type": "string" } } }
-          } } } },
-          "400": { "description": "Setup not run, or invalid code" },
-          "409": { "description": "MFA already enabled" }
+          "200": {
+            "description": "MFA enabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "recoveryCodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Setup not run, or invalid code"
+          },
+          "409": {
+            "description": "MFA already enabled"
+          }
         }
       }
     },
     "/api/auth/mfa/disable": {
       "post": {
-        "tags": ["mfa"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "mfa"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Turn MFA off. Needs a current authenticator code or an unused recovery code.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["code"], "properties": { "code": { "type": "string" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "MFA disabled", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Message" } } } },
-          "400": { "description": "Invalid code" },
-          "409": { "description": "MFA is not enabled" }
+          "200": {
+            "description": "MFA disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid code"
+          },
+          "409": {
+            "description": "MFA is not enabled"
+          }
         }
       }
     },
     "/api/posts": {
       "get": {
-        "tags": ["posts"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "posts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Your own posts plus public posts from everyone, newest first (up to 50)",
         "responses": {
-          "200": { "description": "Posts", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "Posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Post"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       },
       "post": {
-        "tags": ["posts"],
-        "security": [{ "bearerAuth": [] }],
-        "summary": "Create a post. Its content is fixed once created.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["content"],
-          "properties": {
-            "content": { "type": "string", "minLength": 1, "maxLength": 5000 },
-            "isPublic": { "type": "boolean", "default": false },
-            "tags": { "type": "array", "maxItems": 10, "items": { "type": "string" } }
+        "tags": [
+          "posts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
-        } } } },
+        ],
+        "summary": "Create a post. Its content is fixed once created.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "content"
+                ],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  },
+                  "isPublic": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "tags": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Post" } } } },
-          "400": { "description": "Invalid input", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "401": { "description": "No live session" },
-          "402": { "description": "Basic plan post limit (100) reached; upgrade to Pro", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "402": {
+            "description": "Basic plan post limit (100) reached; upgrade to Pro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/payments/subscription": {
       "get": {
-        "tags": ["payments"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Your current plan and its post limit. Accounts without a subscription are on Basic.",
         "responses": {
-          "200": { "description": "Current plan", "content": { "application/json": { "schema": {
-            "type": "object",
-            "properties": {
-              "plan": { "type": "string", "enum": ["free", "basic", "pro", "enterprise"] },
-              "name": { "type": "string" },
-              "status": { "type": "string", "nullable": true },
-              "postLimit": { "type": "integer", "nullable": true }
+          "200": {
+            "description": "Current plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "basic",
+                        "pro",
+                        "enterprise"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "postLimit": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
             }
-          } } } },
-          "401": { "description": "No live session" }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/payments/checkout": {
       "post": {
-        "tags": ["payments"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Start a Stripe Checkout session for the Basic or Pro plan. Returns the URL to redirect to.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["plan"],
-          "properties": { "plan": { "type": "string", "enum": ["basic", "pro"] } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "plan"
+                ],
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "pro"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Checkout URL", "content": { "application/json": { "schema": {
-            "type": "object", "properties": { "url": { "type": "string" } }
-          } } } },
-          "400": { "description": "Plan is not sold through checkout", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "401": { "description": "No live session" },
-          "409": { "description": "Already subscribed to a paid plan", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "503": { "description": "Billing is not configured", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Checkout URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Plan is not sold through checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "409": {
+            "description": "Already subscribed to a paid plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Billing is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/payments/crypto/intents": {
       "post": {
-        "tags": ["payments"],
-        "security": [{ "bearerAuth": [] }],
-        "summary": "Start a USDC purchase. Returns the exact amount to send from payerAddress to payTo on the configured chain. The service never holds funds.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["plan", "payerAddress"],
-          "properties": {
-            "plan": { "type": "string", "enum": ["basic", "pro"] },
-            "period": { "type": "string", "enum": ["monthly", "annual"], "default": "monthly" },
-            "payerAddress": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
-        } } } },
-        "responses": {
-          "201": { "description": "Purchase to pay", "content": { "application/json": { "schema": {
-            "type": "object", "properties": {
-              "id": { "type": "integer" }, "plan": { "type": "string" }, "amount": { "type": "string", "example": "9.990000" },
-              "amountUnits": { "type": "string" }, "token": { "type": "string" }, "chainId": { "type": "integer" },
-              "payTo": { "type": "string" }, "payerAddress": { "type": "string" }, "expiresAt": { "type": "string", "format": "date-time" }
+        ],
+        "summary": "Start a USDC purchase. Returns the exact amount to send from payerAddress to payTo on the configured chain. The service never holds funds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "plan",
+                  "payerAddress"
+                ],
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "pro"
+                    ]
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "monthly",
+                      "annual"
+                    ],
+                    "default": "monthly"
+                  },
+                  "payerAddress": {
+                    "type": "string",
+                    "pattern": "^0x[0-9a-fA-F]{40}$"
+                  }
+                }
+              }
             }
-          } } } },
-          "400": { "description": "Plan or address invalid", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "401": { "description": "No live session" },
-          "429": { "description": "Three unpaid purchases already open", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "503": { "description": "Crypto payments not configured", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Purchase to pay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "example": "9.990000"
+                    },
+                    "amountUnits": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "chainId": {
+                      "type": "integer"
+                    },
+                    "payTo": {
+                      "type": "string"
+                    },
+                    "payerAddress": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Plan or address invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "429": {
+            "description": "Three unpaid purchases already open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Crypto payments not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/payments/crypto/intents/{id}": {
       "get": {
-        "tags": ["payments"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Status of one of your own USDC purchases (pending, paid, expired)",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
-          "200": { "description": "Purchase" },
-          "401": { "description": "No live session" },
-          "404": { "description": "Not found, or not yours" }
+          "200": {
+            "description": "Purchase"
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found, or not yours"
+          }
         }
       }
     },
     "/api/payments/webhook": {
       "post": {
-        "tags": ["payments"],
+        "tags": [
+          "payments"
+        ],
         "summary": "Stripe webhook. Authenticated by the Stripe-Signature header over the raw body, not by a bearer token.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Event received (including event types that are ignored)" },
-          "400": { "description": "Missing or invalid Stripe-Signature" },
-          "500": { "description": "Processing failed; Stripe will retry" },
-          "503": { "description": "Webhook secret not configured" }
+          "200": {
+            "description": "Event received (including event types that are ignored)"
+          },
+          "400": {
+            "description": "Missing or invalid Stripe-Signature"
+          },
+          "500": {
+            "description": "Processing failed; Stripe will retry"
+          },
+          "503": {
+            "description": "Webhook secret not configured"
+          }
         }
       }
     },
     "/api/admin/users": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "List users. Requires the users:read permission (role admin).",
         "parameters": [
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 100 } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0, "minimum": 0 } }
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Users", "content": { "application/json": { "schema": {
-            "type": "object",
-            "properties": {
-              "users": { "type": "array", "items": { "$ref": "#/components/schemas/User" } },
-              "limit": { "type": "integer" },
-              "offset": { "type": "integer" }
+          "200": {
+            "description": "Users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
             }
-          } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/account/export": {
       "get": {
-        "tags": ["account"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Download everything the service holds about you as JSON (no passwords, keys or session data)",
         "responses": {
-          "200": { "description": "Account export", "content": { "application/json": { "schema": { "type": "object" } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "Account export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/account": {
       "delete": {
-        "tags": ["account"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Permanently delete your account. Requires your password. Refused while a paid subscription is active.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["password"], "properties": { "password": { "type": "string" } }
-        } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Deleted" },
-          "400": { "description": "Password missing", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Password incorrect", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "409": { "description": "Cancel the paid subscription first", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Password missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Password incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cancel the paid subscription first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/account/did": {
       "get": {
-        "tags": ["account"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Your decentralized identifier (did:key, Ed25519) and its DID document. Created on first request.",
         "responses": {
-          "200": { "description": "DID and document", "content": { "application/json": { "schema": { "type": "object", "properties": { "did": { "type": "string" }, "didDocument": { "type": "object" } } } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "DID and document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "did": {
+                      "type": "string"
+                    },
+                    "didDocument": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/admin/crypto/unmatched": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "USDC transfers to the merchant address that did not match a purchase. Requires payments:read (role admin).",
         "parameters": [
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50, "maximum": 100 } },
-          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0, "minimum": 0 } }
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Unmatched transfers" },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions" }
+          "200": {
+            "description": "Unmatched transfers"
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          }
         }
       }
     },
     "/api/admin/crypto/transfers/{id}/resolve": {
       "post": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
-        "summary": "Record the decision on an unmatched transfer: refunded (with the refund transaction hash) or dismissed. Requires payments:manage.",
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object", "required": ["action"],
-          "properties": {
-            "action": { "type": "string", "enum": ["refunded", "dismissed"] },
-            "refundTxHash": { "type": "string", "description": "Required when action is refunded" }
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
-        } } } },
+        ],
+        "summary": "Record the decision on an unmatched transfer: refunded (with the refund transaction hash) or dismissed. Requires payments:manage.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "refunded",
+                      "dismissed"
+                    ]
+                  },
+                  "refundTxHash": {
+                    "type": "string",
+                    "description": "Required when action is refunded"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Decision recorded" },
-          "400": { "description": "Invalid action or missing refund hash" },
-          "403": { "description": "Insufficient permissions" },
-          "404": { "description": "No open unmatched transfer with that id" }
+          "200": {
+            "description": "Decision recorded"
+          },
+          "400": {
+            "description": "Invalid action or missing refund hash"
+          },
+          "403": {
+            "description": "Insufficient permissions"
+          },
+          "404": {
+            "description": "No open unmatched transfer with that id"
+          }
         }
       }
     },
     "/api/admin/analytics": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Aggregate counts for users, posts and plans. No per-user data. Requires users:read.",
         "responses": {
-          "200": { "description": "Counts", "content": { "application/json": { "schema": { "type": "object", "properties": {
-            "users": { "type": "object", "properties": { "total": { "type": "integer" }, "verified": { "type": "integer" }, "mfaEnabled": { "type": "integer" }, "newLast30Days": { "type": "integer" } } },
-            "posts": { "type": "object", "properties": { "total": { "type": "integer" }, "public": { "type": "integer" } } },
-            "plans": { "type": "object", "properties": { "basic": { "type": "integer" }, "pro": { "type": "integer" }, "enterprise": { "type": "integer" } } }
-          } } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "users": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "verified": {
+                          "type": "integer"
+                        },
+                        "mfaEnabled": {
+                          "type": "integer"
+                        },
+                        "newLast30Days": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "posts": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "public": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "plans": {
+                      "type": "object",
+                      "properties": {
+                        "basic": {
+                          "type": "integer"
+                        },
+                        "pro": {
+                          "type": "integer"
+                        },
+                        "enterprise": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/account/export/portable": {
       "get": {
-        "tags": ["account"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Portable export of the caller's posts and public identity. Each post carries a SHA-256 content hash and, if pinned, an IPFS CID that anyone can recompute from the content. No secrets and no billing records.",
         "responses": {
-          "200": { "description": "Portable account export (format tpt-portable-account, version 1)", "content": { "application/json": { "schema": { "type": "object", "properties": {
-            "format": { "type": "string", "enum": ["tpt-portable-account"] },
-            "version": { "type": "integer", "enum": [1] },
-            "exportedAt": { "type": "string", "format": "date-time" },
-            "verification": { "type": "object" },
-            "account": { "type": "object" },
-            "identity": { "type": "object", "nullable": true, "properties": { "did": { "type": "string" }, "didDocument": { "type": "object" } } },
-            "posts": { "type": "array", "items": { "type": "object", "properties": {
-              "content": { "type": "string" },
-              "contentHash": { "type": "string" },
-              "cid": { "type": "string", "nullable": true },
-              "isPublic": { "type": "boolean" },
-              "tags": { "type": "array", "items": { "type": "string" } },
-              "createdAt": { "type": "string", "format": "date-time" }
-            } } }
-          } } } } },
-          "401": { "description": "No live session" }
+          "200": {
+            "description": "Portable account export (format tpt-portable-account, version 1)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "tpt-portable-account"
+                      ]
+                    },
+                    "version": {
+                      "type": "integer",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "exportedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "verification": {
+                      "type": "object"
+                    },
+                    "account": {
+                      "type": "object"
+                    },
+                    "identity": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "did": {
+                          "type": "string"
+                        },
+                        "didDocument": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "posts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "content": {
+                            "type": "string"
+                          },
+                          "contentHash": {
+                            "type": "string"
+                          },
+                          "cid": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
         }
       }
     },
     "/api/admin/analytics/daily": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Daily counts of new users, posts and subscriptions for the last N days (today included, zeros filled). Counts only. Requires users:read.",
         "parameters": [
-          { "name": "days", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 } }
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 30
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Daily series, oldest day first", "content": { "application/json": { "schema": { "type": "object", "properties": {
-            "days": { "type": "integer" },
-            "series": { "type": "array", "items": { "type": "object", "properties": {
-              "day": { "type": "string", "format": "date" },
-              "new_users": { "type": "integer" },
-              "new_posts": { "type": "integer" },
-              "new_subscriptions": { "type": "integer" }
-            } } }
-          } } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Daily series, oldest day first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "integer"
+                    },
+                    "series": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "new_users": {
+                            "type": "integer"
+                          },
+                          "new_posts": {
+                            "type": "integer"
+                          },
+                          "new_subscriptions": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/admin/analytics/retention": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Weekly signup cohorts and how many posted again at least `after` days after signing up. Only users who signed up at least `after` days ago are counted. Counts only. Requires users:read.",
         "parameters": [
-          { "name": "weeks", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 52, "default": 12 } },
-          { "name": "after", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 90, "default": 7 } }
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 52,
+              "default": 12
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 7
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Cohorts by ISO week (Monday), oldest first", "content": { "application/json": { "schema": { "type": "object", "properties": {
-            "weeks": { "type": "integer" },
-            "after": { "type": "integer" },
-            "series": { "type": "array", "items": { "type": "object", "properties": {
-              "week_start": { "type": "string", "format": "date" },
-              "signups": { "type": "integer" },
-              "retained": { "type": "integer" },
-              "retention_rate": { "type": "number", "nullable": true, "description": "retained / signups, null when the cohort is empty" }
-            } } }
-          } } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Cohorts by ISO week (Monday), oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "weeks": {
+                      "type": "integer"
+                    },
+                    "after": {
+                      "type": "integer"
+                    },
+                    "series": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "week_start": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "signups": {
+                            "type": "integer"
+                          },
+                          "retained": {
+                            "type": "integer"
+                          },
+                          "retention_rate": {
+                            "type": "number",
+                            "nullable": true,
+                            "description": "retained / signups, null when the cohort is empty"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/admin/analytics/revenue": {
       "get": {
-        "tags": ["admin"],
-        "security": [{ "bearerAuth": [] }],
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "summary": "Daily gross crypto revenue (USDC from matched purchases, by day paid), zeros filled. Refunds of matched purchases are not recorded. Requires users:read.",
         "parameters": [
-          { "name": "days", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 } }
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 30
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Daily revenue, oldest day first", "content": { "application/json": { "schema": { "type": "object", "properties": {
-            "days": { "type": "integer" },
-            "currency": { "type": "string", "enum": ["USDC"] },
-            "totals": { "type": "object", "properties": {
-              "payments": { "type": "integer" },
-              "units": { "type": "string", "description": "Base units, 6 decimals" },
-              "usdc": { "type": "string" }
-            } },
-            "series": { "type": "array", "items": { "type": "object", "properties": {
-              "day": { "type": "string", "format": "date" },
-              "payments": { "type": "integer" },
-              "units": { "type": "string" },
-              "usdc": { "type": "string" }
-            } } }
-          } } } } },
-          "401": { "description": "No live session" },
-          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "200": {
+            "description": "Daily revenue, oldest day first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "USDC"
+                      ]
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "payments": {
+                          "type": "integer"
+                        },
+                        "units": {
+                          "type": "string",
+                          "description": "Base units, 6 decimals"
+                        },
+                        "usdc": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "series": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "payments": {
+                            "type": "integer"
+                          },
+                          "units": {
+                            "type": "string"
+                          },
+                          "usdc": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{id}/role": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set a user's role to user or admin (requires users:manage). Audited; you cannot change your own role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "admin"
+                    ]
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Role set (changed false if it already had that role)"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/profile": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read your published profile fields",
+        "responses": {
+          "200": {
+            "description": "Profile"
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replace your published profile fields (omitted fields are cleared). Website must be https.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "bio": {
+                    "type": "string",
+                    "maxLength": 280
+                  },
+                  "website": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved profile"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/account/branding": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read Enterprise white-label branding",
+        "responses": {
+          "200": {
+            "description": "Branding or null"
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set Enterprise white-label branding. Refused (403) on other plans.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "logoUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "primaryColor": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved branding"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Not on the Enterprise plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/posts/suggest-tags": {
+      "post": {
+        "tags": [
+          "posts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Suggest up to five tags for a post. Nothing is saved. Uses the Claude API when ANTHROPIC_API_KEY is set, otherwise a local method.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "maxLength": 5000
+                  }
+                },
+                "required": [
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "model",
+                        "heuristic"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/posts/{id}/distribution": {
+      "get": {
+        "tags": [
+          "posts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Where a pinned post can be fetched from: its CID and public IPFS gateway URLs",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Distribution info"
+          },
+          "409": {
+            "description": "Not pinned yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/credentials/issuer": {
+      "get": {
+        "tags": [
+          "credentials"
+        ],
+        "security": [],
+        "summary": "The platform's issuer DID and DID document (public)",
+        "responses": {
+          "200": {
+            "description": "Issuer"
+          }
+        }
+      }
+    },
+    "/api/credentials/plan": {
+      "get": {
+        "tags": [
+          "credentials"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A PlanCredential about your DID, signed by the platform (Ed25519, eddsa-jcs-2022)",
+        "responses": {
+          "200": {
+            "description": "Signed credential"
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/credentials/verify": {
+      "post": {
+        "tags": [
+          "credentials"
+        ],
+        "security": [],
+        "summary": "Check a credential's proof. valid says the signature matches; trusted says the platform issued it. No account needed",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "trusted": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "issuer": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/governance/proposals": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List proposals, newest first",
+        "responses": {
+          "200": {
+            "description": "Proposals"
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a proposal (requires governance:manage)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "opensAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "closesAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body",
+                  "opensAt",
+                  "closesAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/governance/proposals/{id}": {
+      "get": {
+        "tags": [
+          "governance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One proposal with counts only and your own vote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposal"
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/governance/proposals/{id}/votes": {
+      "post": {
+        "tags": [
+          "governance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Vote yes, no or abstain once, while the proposal is open. Requires a verified email",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "choice": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no",
+                      "abstain"
+                    ]
+                  }
+                },
+                "required": [
+                  "choice"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vote recorded"
+          },
+          "403": {
+            "description": "Email not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Closed or already voted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/e2e/public-key": {
+      "put": {
+        "tags": [
+          "e2e"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Register or replace your P-256 public key (JWK: kty, crv, x, y). Private keys are refused",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "publicKey": {
+                    "type": "object",
+                    "properties": {
+                      "kty": {
+                        "type": "string"
+                      },
+                      "crv": {
+                        "type": "string"
+                      },
+                      "x": {
+                        "type": "string"
+                      },
+                      "y": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/e2e/users/{username}/public-key": {
+      "get": {
+        "tags": [
+          "e2e"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Another user's public key",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public key"
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/e2e/messages": {
+      "post": {
+        "tags": [
+          "e2e"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a ciphertext envelope to a user. The server cannot read it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recipient": {
+                    "type": "string"
+                  },
+                  "ciphertext": {
+                    "type": "string",
+                    "description": "base64, at most 20000 characters"
+                  },
+                  "iv": {
+                    "type": "string",
+                    "description": "base64 of 12 bytes"
+                  }
+                },
+                "required": [
+                  "recipient",
+                  "ciphertext",
+                  "iv"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A key is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "e2e"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Your inbox or sent envelopes, newest first",
+        "parameters": [
+          {
+            "name": "box",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inbox",
+                "sent"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Envelopes"
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/e2e/messages/{id}": {
+      "delete": {
+        "tags": [
+          "e2e"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an envelope you sent or received",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/anchors": {
+      "get": {
+        "tags": [
+          "anchors"
+        ],
+        "security": [],
+        "summary": "Daily Merkle anchors over public post hashes",
+        "responses": {
+          "200": {
+            "description": "Anchors"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "anchors"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Anchor one day's public posts (requires governance:manage). Written once",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "day"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Anchor"
+          },
+          "409": {
+            "description": "Already anchored or no posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/anchors/{day}/proof": {
+      "get": {
+        "tags": [
+          "anchors"
+        ],
+        "security": [],
+        "summary": "Inclusion proof for one public post hash in a day's anchor",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hash",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof and root"
+          },
+          "404": {
+            "description": "No anchor or not in it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/paypal/orders": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a PayPal order for one period of Basic or Pro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "pro"
+                    ]
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "monthly",
+                      "annual"
+                    ]
+                  }
+                },
+                "required": [
+                  "plan",
+                  "period"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order id and approval link"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/payments/paypal/orders/{id}/capture": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Capture an approved order you started and grant its period once",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Captured; granted is false if it was already granted"
+          },
+          "404": {
+            "description": "Not your order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/payments/paypal/webhook": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "security": [],
+        "summary": "PayPal webhook (signature checked with PayPal). Grants a period once per capture",
+        "responses": {
+          "200": {
+            "description": "Received"
+          },
+          "400": {
+            "description": "Invalid signature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/paddle/checkout": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Paddle transaction for one period and return its checkout URL",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "pro"
+                    ]
+                  },
+                  "period": {
+                    "type": "string",
+                    "enum": [
+                      "monthly",
+                      "annual"
+                    ]
+                  }
+                },
+                "required": [
+                  "plan",
+                  "period"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction id and checkout URL"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session"
+          }
+        }
+      }
+    },
+    "/api/payments/paddle/webhook": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "security": [],
+        "summary": "Paddle webhook (Paddle-Signature checked). Grants a period once per transaction",
+        "responses": {
+          "200": {
+            "description": "Received"
+          },
+          "400": {
+            "description": "Invalid signature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/webfinger": {
+      "get": {
+        "tags": [
+          "activitypub"
+        ],
+        "security": [],
+        "summary": "WebFinger lookup for acct:username@host",
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JRD"
+          },
+          "400": {
+            "description": "Bad resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "tags": [
+          "activitypub"
+        ],
+        "security": [],
+        "summary": "ActivityPub actor (Person) with the account's RSA public key",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Actor"
+          },
+          "404": {
+            "description": "Unknown account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{username}/outbox": {
+      "get": {
+        "tags": [
+          "activitypub"
+        ],
+        "security": [],
+        "summary": "ActivityPub outbox of public posts. Add ?page=n for a page",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collection or page"
+          },
+          "404": {
+            "description": "Unknown account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/openapi.json": {
       "get": {
-        "tags": ["meta"],
+        "tags": [
+          "meta"
+        ],
         "summary": "This document",
-        "responses": { "200": { "description": "OpenAPI 3.0 document" } }
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.0 document"
+          }
+        }
       }
     }
   }
