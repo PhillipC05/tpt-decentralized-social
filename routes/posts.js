@@ -6,6 +6,7 @@ const { PLANS, currentPlan } = require('../utils/plans');
 const { readIpfsConfig, pinContent } = require('../utils/ipfs');
 const { enqueuePin } = require('../utils/ipfsJobs');
 const { sealPostContent, openPostRow } = require('../utils/postContent');
+const { suggestTags } = require('../utils/tags');
 
 const router = express.Router();
 
@@ -37,22 +38,74 @@ function validatePost({ content, isPublic, tags }) {
 // Every post route requires a valid Bearer token
 router.use(authenticate);
 
-// GET /api/posts - the caller's own posts plus public posts from everyone
+// GET /api/posts?limit=50&before=<post id>
+// The caller's own posts plus public posts from everyone, newest first. Pass the id in the
+// X-Next-Cursor header as `before` to get the next page; the header is absent on the last page.
 router.get('/', async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
+  let before = null;
+  if (req.query.before !== undefined) {
+    before = Number(req.query.before);
+    if (!Number.isInteger(before) || before <= 0) return res.status(400).json({ error: 'before must be a post id' });
+  }
   try {
     const result = await db.query(
       `SELECT p.*, u.username AS author_name
        FROM posts p
        JOIN users u ON p.user_id = u.id
-       WHERE p.user_id = $1 OR p.is_public = true
-       ORDER BY p.created_at DESC
-       LIMIT 50`,
-      [req.user.userId]
+       WHERE (p.user_id = $1 OR p.is_public = true)
+         AND ($3::int IS NULL OR (p.created_at, p.id) < (
+           SELECT created_at, id FROM posts WHERE id = $3))
+       ORDER BY p.created_at DESC, p.id DESC
+       LIMIT $2`,
+      [req.user.userId, limit, before]
     );
-    return res.status(200).json(result.rows.map(openPostRow));
+    const rows = result.rows.map(openPostRow);
+    if (rows.length === limit) res.setHeader('X-Next-Cursor', String(rows[rows.length - 1].id));
+    return res.status(200).json(rows);
   } catch (err) {
     console.error('Failed to load posts:', err);
     return res.status(500).json({ error: 'Failed to load posts' });
+  }
+});
+
+// POST /api/posts/suggest-tags  body: { content } - suggestions only; nothing is saved
+router.post('/suggest-tags', async (req, res) => {
+  const { content } = req.body || {};
+  if (typeof content !== 'string' || content.trim().length === 0) {
+    return res.status(400).json({ error: 'content is required' });
+  }
+  if (content.length > MAX_CONTENT_LENGTH) {
+    return res.status(400).json({ error: `content must be at most ${MAX_CONTENT_LENGTH} characters` });
+  }
+  try {
+    return res.status(200).json(await suggestTags(content));
+  } catch (err) {
+    console.error('Tag suggestion failed:', err);
+    return res.status(500).json({ error: 'Failed to suggest tags' });
+  }
+});
+
+// GET /api/posts/:id/distribution - where a pinned post can be fetched from. The content is
+// addressed by its CID, so any IPFS node that has it can serve it, and the bytes hash to the CID.
+router.get('/:id/distribution', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Invalid post id' });
+  try {
+    const row = (await db.query(
+      `SELECT p.cid, p.content_hash FROM posts p
+       WHERE p.id = $1 AND (p.user_id = $2 OR p.is_public = TRUE)`,
+      [id, req.user.userId]
+    )).rows[0];
+    if (!row) return res.status(404).json({ error: 'Post not found' });
+    if (!row.cid) return res.status(409).json({ error: 'This post is not pinned to IPFS yet' });
+    const gateways = (process.env.IPFS_PUBLIC_GATEWAYS || 'https://ipfs.io/ipfs/')
+      .split(',').map((g) => g.trim()).filter(Boolean)
+      .map((g) => (g.endsWith('/') ? g : g + '/') + row.cid);
+    return res.status(200).json({ cid: row.cid, contentHash: row.content_hash, gateways });
+  } catch (err) {
+    console.error('Failed to load distribution:', err);
+    return res.status(500).json({ error: 'Failed to load distribution' });
   }
 });
 
