@@ -7,6 +7,7 @@
  */
 
 const { pinContent } = require('./ipfs');
+const { openPostRow } = require('./postContent');
 
 const MAX_ATTEMPTS = 8;
 const BATCH_SIZE = 20;
@@ -34,9 +35,13 @@ async function unpin(cid, { apiUrl, fetchImpl }) {
 
 async function runJob(db, job, opts) {
   if (job.kind === 'pin') {
-    const post = await db.query('SELECT id, content FROM posts WHERE id = $1', [job.post_id]);
+    const post = await db.query(
+      'SELECT id, content, content_encrypted FROM posts WHERE id = $1',
+      [job.post_id]
+    );
     if (post.rows.length === 0) return; // the post was deleted: nothing to pin
-    const cid = await pinContent(post.rows[0].content, opts);
+    const { content } = openPostRow(post.rows[0]);
+    const cid = await pinContent(content, opts);
     await db.query('UPDATE posts SET cid = $2 WHERE id = $1', [job.post_id, cid]);
     return;
   }

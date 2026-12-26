@@ -30,11 +30,8 @@ function getMailgunClient() {
   if (!process.env.MAILGUN_API_KEY || !process.env.MAILGUN_DOMAIN) return null;
   if (!mailgunClient) {
     // Required lazily so the dependency is only loaded when Mailgun is configured
-    const Mailgun = require('mailgun-js');
-    mailgunClient = Mailgun({
-      apiKey: process.env.MAILGUN_API_KEY,
-      domain: process.env.MAILGUN_DOMAIN
-    });
+    const { createMailgunClient } = require('./mailgun');
+    mailgunClient = createMailgunClient(process.env.MAILGUN_API_KEY);
   }
   return mailgunClient;
 }
@@ -58,7 +55,7 @@ async function sendViaSmtp(message) {
 async function sendViaMailgun(message) {
   const client = getMailgunClient();
   if (!client) throw notConfigured('Mailgun');
-  await client.messages().send({ from: senderAddress(), ...message });
+  await client.messages.create(process.env.MAILGUN_DOMAIN, { from: senderAddress(), ...message });
 }
 
 /**

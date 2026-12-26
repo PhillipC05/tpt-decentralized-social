@@ -708,8 +708,8 @@ class BusinessIntelligence {
 
         case 'email':
           // Test Mailgun connectivity
-          const mailgun = require('mailgun-js')(integration.config);
-          await mailgun.domains().list();
+          const { createMailgunClient } = require('./utils/mailgun');
+          await createMailgunClient(integration.config.apiKey).domains.list();
           break;
 
         case 'storage':

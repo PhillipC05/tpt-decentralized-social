@@ -473,6 +473,109 @@
         }
       }
     },
+    "/api/account/export/portable": {
+      "get": {
+        "tags": ["account"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Portable export of the caller's posts and public identity. Each post carries a SHA-256 content hash and, if pinned, an IPFS CID that anyone can recompute from the content. No secrets and no billing records.",
+        "responses": {
+          "200": { "description": "Portable account export (format tpt-portable-account, version 1)", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "format": { "type": "string", "enum": ["tpt-portable-account"] },
+            "version": { "type": "integer", "enum": [1] },
+            "exportedAt": { "type": "string", "format": "date-time" },
+            "verification": { "type": "object" },
+            "account": { "type": "object" },
+            "identity": { "type": "object", "nullable": true, "properties": { "did": { "type": "string" }, "didDocument": { "type": "object" } } },
+            "posts": { "type": "array", "items": { "type": "object", "properties": {
+              "content": { "type": "string" },
+              "contentHash": { "type": "string" },
+              "cid": { "type": "string", "nullable": true },
+              "isPublic": { "type": "boolean" },
+              "tags": { "type": "array", "items": { "type": "string" } },
+              "createdAt": { "type": "string", "format": "date-time" }
+            } } }
+          } } } } },
+          "401": { "description": "No live session" }
+        }
+      }
+    },
+    "/api/admin/analytics/daily": {
+      "get": {
+        "tags": ["admin"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Daily counts of new users, posts and subscriptions for the last N days (today included, zeros filled). Counts only. Requires users:read.",
+        "parameters": [
+          { "name": "days", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 } }
+        ],
+        "responses": {
+          "200": { "description": "Daily series, oldest day first", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "days": { "type": "integer" },
+            "series": { "type": "array", "items": { "type": "object", "properties": {
+              "day": { "type": "string", "format": "date" },
+              "new_users": { "type": "integer" },
+              "new_posts": { "type": "integer" },
+              "new_subscriptions": { "type": "integer" }
+            } } }
+          } } } } },
+          "401": { "description": "No live session" },
+          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/admin/analytics/retention": {
+      "get": {
+        "tags": ["admin"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Weekly signup cohorts and how many posted again at least `after` days after signing up. Only users who signed up at least `after` days ago are counted. Counts only. Requires users:read.",
+        "parameters": [
+          { "name": "weeks", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 52, "default": 12 } },
+          { "name": "after", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 90, "default": 7 } }
+        ],
+        "responses": {
+          "200": { "description": "Cohorts by ISO week (Monday), oldest first", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "weeks": { "type": "integer" },
+            "after": { "type": "integer" },
+            "series": { "type": "array", "items": { "type": "object", "properties": {
+              "week_start": { "type": "string", "format": "date" },
+              "signups": { "type": "integer" },
+              "retained": { "type": "integer" },
+              "retention_rate": { "type": "number", "nullable": true, "description": "retained / signups, null when the cohort is empty" }
+            } } }
+          } } } } },
+          "401": { "description": "No live session" },
+          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/admin/analytics/revenue": {
+      "get": {
+        "tags": ["admin"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Daily gross crypto revenue (USDC from matched purchases, by day paid), zeros filled. Refunds of matched purchases are not recorded. Requires users:read.",
+        "parameters": [
+          { "name": "days", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 } }
+        ],
+        "responses": {
+          "200": { "description": "Daily revenue, oldest day first", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "days": { "type": "integer" },
+            "currency": { "type": "string", "enum": ["USDC"] },
+            "totals": { "type": "object", "properties": {
+              "payments": { "type": "integer" },
+              "units": { "type": "string", "description": "Base units, 6 decimals" },
+              "usdc": { "type": "string" }
+            } },
+            "series": { "type": "array", "items": { "type": "object", "properties": {
+              "day": { "type": "string", "format": "date" },
+              "payments": { "type": "integer" },
+              "units": { "type": "string" },
+              "usdc": { "type": "string" }
+            } } }
+          } } } } },
+          "401": { "description": "No live session" },
+          "403": { "description": "Insufficient permissions", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
     "/api/openapi.json": {
       "get": {
         "tags": ["meta"],

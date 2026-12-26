@@ -8,6 +8,7 @@ const { db, createTables } = require('../../config/database');
 const app = require('../../app');
 const { issueSession } = require('../../utils/auth');
 const { createTestUser } = require('../helpers/testHelpers');
+const { openPostRow } = require('../../utils/postContent');
 
 const AUTHOR_EMAIL = 'posts-author@example.com';
 const READER_EMAIL = 'posts-reader@example.com';
@@ -161,6 +162,7 @@ describe('Posts API Integration', () => {
         .set('Authorization', `Bearer ${authorToken}`)
         .send({ content: 'Original words' })
         .expect(201);
+      const stored = (await db.query('SELECT content FROM posts WHERE id = $1', [created.body.id])).rows[0];
 
       await expect(
         db.query('UPDATE posts SET content = $1 WHERE id = $2', ['Edited words', created.body.id])
@@ -170,8 +172,10 @@ describe('Posts API Integration', () => {
         db.query('UPDATE posts SET content_hash = $1 WHERE id = $2', ['0'.repeat(64), created.body.id])
       ).rejects.toThrow(/immutable/);
 
-      const row = await db.query('SELECT content FROM posts WHERE id = $1', [created.body.id]);
-      expect(row.rows[0].content).toBe('Original words');
+      // Stored text is encrypted, so check that the stored value is unchanged and still opens to the original
+      const row = await db.query('SELECT content, content_encrypted FROM posts WHERE id = $1', [created.body.id]);
+      expect(row.rows[0].content).toBe(stored.content);
+      expect(openPostRow(row.rows[0]).content).toBe('Original words');
     });
 
     test('unrelated updates still work', async () => {

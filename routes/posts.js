@@ -5,6 +5,7 @@ const { authenticate } = require('../utils/auth');
 const { PLANS, currentPlan } = require('../utils/plans');
 const { readIpfsConfig, pinContent } = require('../utils/ipfs');
 const { enqueuePin } = require('../utils/ipfsJobs');
+const { sealPostContent, openPostRow } = require('../utils/postContent');
 
 const router = express.Router();
 
@@ -48,7 +49,7 @@ router.get('/', async (req, res) => {
        LIMIT 50`,
       [req.user.userId]
     );
-    return res.status(200).json(result.rows);
+    return res.status(200).json(result.rows.map(openPostRow));
   } catch (err) {
     console.error('Failed to load posts:', err);
     return res.status(500).json({ error: 'Failed to load posts' });
@@ -72,12 +73,12 @@ router.post('/', async (req, res) => {
     // The limit check and the insert are one statement, so the count cannot be
     // stale when it is read. Unlimited plans pass a NULL limit.
     const result = await db.query(
-      `INSERT INTO posts (user_id, content, content_hash, is_public, tags, created_at, updated_at)
-       SELECT $1, $2, $3, $4, $5, NOW(), NOW()
+      `INSERT INTO posts (user_id, content, content_hash, content_encrypted, is_public, tags, created_at, updated_at)
+       SELECT $1, $2, $3, TRUE, $4, $5, NOW(), NOW()
        WHERE $6::int IS NULL
           OR (SELECT COUNT(*) FROM posts WHERE user_id = $1) < $6::int
        RETURNING *`,
-      [req.user.userId, content, contentHash, isPublic, JSON.stringify(tags), postLimit]
+      [req.user.userId, sealPostContent(content), contentHash, isPublic, JSON.stringify(tags), postLimit]
     );
     if (result.rows.length === 0) {
       return res.status(402).json({
@@ -86,7 +87,7 @@ router.post('/', async (req, res) => {
         postLimit
       });
     }
-    let post = result.rows[0];
+    let post = openPostRow(result.rows[0]);
 
     // Pin after the insert, so a post rejected by the plan limit is never pinned.
     // Best effort: if IPFS is down, the post is saved without a CID.
@@ -98,7 +99,7 @@ router.post('/', async (req, res) => {
           'UPDATE posts SET cid = $2 WHERE id = $1 RETURNING *',
           [post.id, cid]
         );
-        post = updated.rows[0];
+        post = openPostRow(updated.rows[0]);
       } catch (err) {
         console.error('IPFS pinning failed; queued for retry:', err.message);
         await enqueuePin(db, post.id);

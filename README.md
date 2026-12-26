@@ -94,7 +94,7 @@ These are the variables the modules started by `server.js` (`app.js`, `routes/`,
 | `SMTP_PASSWORD` | unset | SMTP password |
 | `MAILGUN_API_KEY` | unset | Mailgun API key. Used when SMTP is not configured or fails |
 | `MAILGUN_DOMAIN` | unset | Mailgun sending domain |
-| `ENCRYPTION_KEY` | unset (**required**) | 64 hex characters (`openssl rand -hex 32`). Encrypts user private keys at rest. Registration fails without it. Keep it safe: losing it makes stored keys unreadable |
+| `ENCRYPTION_KEY` | unset (**required**) | 64 hex characters (`openssl rand -hex 32`). Encrypts user private keys and post text at rest. Registration and posting fail without it. Keep it safe: losing it makes stored keys unreadable |
 
 #### Other variables in `.env.example`
 
@@ -111,7 +111,7 @@ These are read by modules that are not mounted by `server.js` yet. Setting them 
 | IPFS | `IPFS_ENABLED`, `IPFS_HOST`, `IPFS_PORT`, `IPFS_PROTOCOL`, `IPFS_GATEWAY` |
 | Web3 | `WEB3_PROVIDER`, `CHAIN_ID` |
 
-If you have user accounts from before private keys were encrypted, run `ENCRYPTION_KEY=... node scripts/encrypt-private-keys.js` once. It is safe to run again.
+If you have user accounts from before private keys were encrypted, run `ENCRYPTION_KEY=... node scripts/encrypt-private-keys.js` once. It is safe to run again. Likewise, `ENCRYPTION_KEY=... node scripts/encrypt-post-content.js` encrypts post text written before post encryption was added. It hashes each post before encrypting it, so content hashes and CIDs do not change, and it re-enables the immutable-content trigger when it finishes.
 
 #### Variables read by unmounted modules
 
@@ -257,7 +257,11 @@ tpt-social/
 - `GET /api/account/export` returns everything the service holds about you as JSON: profile, posts, subscriptions and payment records. Password hashes, private keys, MFA secrets, recovery codes and sessions are never included
 - `DELETE /api/account` permanently deletes your account after you confirm your password. Your posts and sessions are removed. Payment records are kept for accounting, with the link to you cleared. Deletion is refused while a paid subscription is active; cancel it first, because the service does not call Stripe to cancel on your behalf
 - `GET /api/account/did` returns your decentralized identifier: a `did:key` built from an Ed25519 key pair, created on first request, with its W3C DID document. The private key is stored encrypted with `ENCRYPTION_KEY` and is never returned. No registry or chain is involved, so the DID can be verified offline
+- `GET /api/account/export/portable` returns your posts and public identity in a versioned format (`tpt-portable-account`, version 1). Each post includes its SHA-256 content hash and, when it was pinned to IPFS, its CIDv1. Anyone can recompute both from the content, without trusting this service. The export holds no passwords, private keys, MFA secrets, sessions, or billing records. It is not signed; integrity is per post. It does not create a DID: `identity` is `null` until you request `GET /api/account/did`
 - `GET /api/admin/analytics` (requires `users:read`) returns aggregate counts only: users, verification and MFA rates, posts and plan sizes. It returns no per-user data
+- `GET /api/admin/analytics/daily?days=30` (requires `users:read`) returns one row per day for the last 1 to 365 days (default 30, today included): new users, new posts and new subscriptions. Days with nothing are returned as 0. Counts only
+- `GET /api/admin/analytics/retention?weeks=12&after=7` (requires `users:read`) returns one row per signup week (Monday start, zero-filled): signups and how many of them created a post at least `after` days (1 to 90, default 7) after signing up. Only users who signed up at least `after` days ago are counted, so every counted user has had the full window. Counts and rates only
+- `GET /api/admin/analytics/revenue?days=30` (requires `users:read`) returns daily gross crypto revenue in USDC, by the day each purchase was paid, with exact base-unit totals. Refunds of matched purchases are not recorded in the database, so this is gross, not net
 
 ## 💰 Subscription & Payments
 
@@ -521,7 +525,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - 🔄 End-to-end encryption
 - 🔄 Decentralized identity
 - 🔄 Mobile app development
-- 🔄 Advanced analytics
+- ✅ Advanced analytics
 - 🔄 Enterprise features
 
 ### Phase 3 (6+ months)

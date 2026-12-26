@@ -83,4 +83,45 @@ async function pinContent(content, { apiUrl, fetchImpl = globalThis.fetch }) {
   return expected;
 }
 
-module.exports = { base32Encode, rawCid, readIpfsConfig, pinContent };
+/** Base URL of a node's HTTP API from host/port/protocol settings (defaults: http, localhost, 5001). */
+function ipfsApiUrl({ protocol = 'http', host = 'localhost', port = 5001 } = {}) {
+  return `${protocol}://${host}:${port}`;
+}
+
+/** Adds a file to the node (pinned by default) and returns its CID and size. */
+async function addFile(apiUrl, content, fileName = 'file', fetchImpl = globalThis.fetch) {
+  const form = new FormData();
+  form.append('file', new Blob([content]), fileName);
+  const res = await fetchImpl(`${apiUrl}/api/v0/add?quiet=true`, {
+    method: 'POST',
+    body: form,
+    signal: AbortSignal.timeout(ADD_TIMEOUT_MS * 6)
+  });
+  if (!res.ok) throw new Error(`IPFS HTTP ${res.status}`);
+  const body = await res.json();
+  return { hash: body.Hash, size: Number(body.Size) };
+}
+
+/** Returns the bytes stored under a CID. */
+async function catFile(apiUrl, cid, fetchImpl = globalThis.fetch) {
+  const res = await fetchImpl(`${apiUrl}/api/v0/cat?arg=${encodeURIComponent(cid)}`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(ADD_TIMEOUT_MS * 6)
+  });
+  if (!res.ok) throw new Error(`IPFS HTTP ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** Checks that the node answers, returning its peer ID. */
+async function nodeId(apiUrl, fetchImpl = globalThis.fetch) {
+  const res = await fetchImpl(`${apiUrl}/api/v0/id`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(ADD_TIMEOUT_MS)
+  });
+  if (!res.ok) throw new Error(`IPFS HTTP ${res.status}`);
+  return (await res.json()).ID;
+}
+
+module.exports = {
+  base32Encode, rawCid, readIpfsConfig, pinContent, ipfsApiUrl, addFile, catFile, nodeId
+};

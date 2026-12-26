@@ -4,6 +4,8 @@ const { authenticate, verifyPassword } = require('../utils/auth');
 const { ENTITLED_STATUSES } = require('../utils/plans');
 const { encrypt } = require('../utils/secretBox');
 const { generateDidKeyPair, didDocument } = require('../utils/did');
+const { buildPortableExport } = require('../utils/portability');
+const { openPostRow } = require('../utils/postContent');
 
 const router = express.Router();
 
@@ -27,7 +29,7 @@ router.get('/export', async (req, res) => {
 
     const [posts, subscriptions, payments, cryptoPurchases] = await Promise.all([
       db.query(
-        `SELECT content, content_hash, is_public, tags, created_at
+        `SELECT content, content_encrypted, content_hash, is_public, tags, created_at
          FROM posts WHERE user_id = $1 ORDER BY created_at`,
         [userId]
       ),
@@ -52,7 +54,7 @@ router.get('/export', async (req, res) => {
     return res.status(200).json({
       exportedAt: new Date().toISOString(),
       account: profile.rows[0],
-      posts: posts.rows,
+      posts: posts.rows.map(openPostRow),
       subscriptions: subscriptions.rows,
       payments: payments.rows,
       cryptoPurchases: cryptoPurchases.rows
@@ -60,6 +62,47 @@ router.get('/export', async (req, res) => {
   } catch (err) {
     console.error('Failed to export account:', err);
     return res.status(500).json({ error: 'Failed to export account' });
+  }
+});
+
+// GET /api/account/export/portable - the caller's content and public identity in a
+// versioned format that anyone can verify (see utils/portability.js). Unlike /export it
+// omits billing and payment history. It does not create a DID: identity is null until one exists.
+router.get('/export/portable', async (req, res) => {
+  const userId = req.user.userId;
+  try {
+    const profile = await db.query(
+      'SELECT username, email, email_verified, did, created_at FROM users WHERE id = $1',
+      [userId]
+    );
+    if (profile.rows.length === 0) {
+      return res.status(401).json({ error: 'User not found' });
+    }
+    const user = profile.rows[0];
+
+    const posts = await db.query(
+      `SELECT content, content_encrypted, cid, is_public, tags, created_at
+       FROM posts WHERE user_id = $1 ORDER BY created_at, id`,
+      [userId]
+    );
+
+    const exported = buildPortableExport({
+      exportedAt: new Date().toISOString(),
+      account: {
+        username: user.username,
+        email: user.email,
+        emailVerified: Boolean(user.email_verified),
+        createdAt: new Date(user.created_at).toISOString()
+      },
+      identity: user.did ? { did: user.did, didDocument: didDocument(user.did) } : null,
+      posts: posts.rows.map(openPostRow)
+    });
+
+    res.set('Content-Disposition', 'attachment; filename="account-export-portable.json"');
+    return res.status(200).json(exported);
+  } catch (err) {
+    console.error('Failed to export portable account:', err);
+    return res.status(500).json({ error: 'Failed to export portable account' });
   }
 });
 

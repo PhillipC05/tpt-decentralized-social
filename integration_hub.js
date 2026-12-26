@@ -408,28 +408,34 @@ class IntegrationHub {
   // Email integration handlers
   async handleEmailIntegration(integration, action, data) {
     if (integration.id === 'mailgun') {
-      const mailgun = require('mailgun-js')(integration.config);
+      const { createMailgunClient } = require('./utils/mailgun');
+      const mailgun = createMailgunClient(integration.config.apiKey);
+      const domain = integration.config.domain;
+      // mailgun.js rejects undefined form fields, so drop them before sending
+      const compact = (fields) => Object.fromEntries(
+        Object.entries(fields).filter(([, value]) => value !== undefined)
+      );
 
       switch (action) {
         case 'send_email':
-          return await mailgun.messages().send({
-            from: data.from || `TPT Social <noreply@${integration.config.domain}>`,
+          return await mailgun.messages.create(domain, compact({
+            from: data.from || `TPT Social <noreply@${domain}>`,
             to: data.to,
             subject: data.subject,
             text: data.text,
             html: data.html,
             template: data.template,
-            'v:custom_data': data.customData || {}
-          });
+            'v:custom_data': JSON.stringify(data.customData || {})
+          }));
 
         case 'send_template':
-          return await mailgun.messages().send({
-            from: data.from || `TPT Social <noreply@${integration.config.domain}>`,
+          return await mailgun.messages.create(domain, compact({
+            from: data.from || `TPT Social <noreply@${domain}>`,
             to: data.to,
             subject: data.subject,
             template: data.templateName,
-            'v:custom_data': data.templateData || {}
-          });
+            'v:custom_data': JSON.stringify(data.templateData || {})
+          }));
 
         default:
           throw new Error(`Unsupported email action: ${action}`);
@@ -442,31 +448,21 @@ class IntegrationHub {
   // Storage integration handlers
   async handleStorageIntegration(integration, action, data) {
     if (integration.id === 'ipfs') {
-      const { create } = require('ipfs-http-client');
-      const ipfs = create({
-        host: integration.config.host,
-        port: integration.config.port,
-        protocol: integration.config.protocol
-      });
+      const { ipfsApiUrl, addFile, catFile } = require('./utils/ipfs');
+      const apiUrl = ipfsApiUrl(integration.config);
 
       switch (action) {
-        case 'upload':
-          const result = await ipfs.add({
-            path: data.fileName || 'file',
-            content: Buffer.from(data.content)
-          });
+        case 'upload': {
+          const result = await addFile(apiUrl, Buffer.from(data.content), data.fileName || 'file');
           return {
-            hash: result.cid.toString(),
-            url: `${integration.config.gateway}${result.cid.toString()}`,
+            hash: result.hash,
+            url: `${integration.config.gateway}${result.hash}`,
             size: result.size
           };
+        }
 
         case 'retrieve':
-          const chunks = [];
-          for await (const chunk of ipfs.cat(data.hash)) {
-            chunks.push(chunk);
-          }
-          return Buffer.concat(chunks);
+          return await catFile(apiUrl, data.hash);
 
         default:
           throw new Error(`Unsupported storage action: ${action}`);
@@ -735,20 +731,15 @@ class IntegrationHub {
 
       case 'email':
         if (integration.id === 'mailgun') {
-          const mailgun = require('mailgun-js')(integration.config);
-          await mailgun.domains().list();
+          const { createMailgunClient } = require('./utils/mailgun');
+          await createMailgunClient(integration.config.apiKey).domains.list();
         }
         break;
 
       case 'storage':
         if (integration.id === 'ipfs') {
-          const { create } = require('ipfs-http-client');
-          const ipfs = create({
-            host: integration.config.host,
-            port: integration.config.port,
-            protocol: integration.config.protocol
-          });
-          await ipfs.id();
+          const { ipfsApiUrl, nodeId } = require('./utils/ipfs');
+          await nodeId(ipfsApiUrl(integration.config));
         }
         break;
 

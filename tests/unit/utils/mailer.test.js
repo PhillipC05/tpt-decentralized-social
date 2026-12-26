@@ -4,10 +4,10 @@
  */
 
 jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));
-jest.mock('mailgun-js', () => jest.fn());
+jest.mock('mailgun.js', () => jest.fn());
 
 const nodemailer = require('nodemailer');
-const Mailgun = require('mailgun-js');
+const Mailgun = require('mailgun.js');
 const mailer = require('../../../utils/mailer');
 
 const MESSAGE = { to: 'reader@example.com', subject: 'Hello', text: 'Body' };
@@ -17,6 +17,7 @@ const ENV_KEYS = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD',
 describe('mailer', () => {
   let smtpSend;
   let mailgunSend;
+  let mailgunClient;
 
   beforeEach(() => {
     for (const key of ENV_KEYS) delete process.env[key];
@@ -24,8 +25,9 @@ describe('mailer', () => {
 
     smtpSend = jest.fn().mockResolvedValue({});
     mailgunSend = jest.fn().mockResolvedValue({});
+    mailgunClient = jest.fn().mockReturnValue({ messages: { create: mailgunSend } });
     nodemailer.createTransport.mockReturnValue({ sendMail: smtpSend });
-    Mailgun.mockReturnValue({ messages: () => ({ send: mailgunSend }) });
+    Mailgun.mockImplementation(() => ({ client: mailgunClient }));
   });
 
   test('returns false when no provider is configured', async () => {
@@ -60,7 +62,7 @@ describe('mailer', () => {
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     await expect(mailer.sendMail(MESSAGE)).resolves.toBe('mailgun');
-    expect(mailgunSend).toHaveBeenCalledWith(expect.objectContaining({ to: MESSAGE.to }));
+    expect(mailgunSend).toHaveBeenCalledWith('mg.example.com', expect.objectContaining({ to: MESSAGE.to }));
     expect(error).toHaveBeenCalledWith(expect.stringContaining('smtp'), 'connection refused');
   });
 
@@ -70,7 +72,8 @@ describe('mailer', () => {
 
     await expect(mailer.sendMail(MESSAGE)).resolves.toBe('mailgun');
     expect(nodemailer.createTransport).not.toHaveBeenCalled();
-    expect(Mailgun).toHaveBeenCalledWith({ apiKey: 'key', domain: 'mg.example.com' });
+    expect(mailgunClient).toHaveBeenCalledWith({ username: 'api', key: 'key' });
+    expect(mailgunSend).toHaveBeenCalledWith('mg.example.com', expect.objectContaining({ to: MESSAGE.to }));
   });
 
   test('returns false when every configured provider fails', async () => {

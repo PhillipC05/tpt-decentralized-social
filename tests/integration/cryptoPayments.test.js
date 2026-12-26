@@ -460,11 +460,18 @@ describe('Crypto payments', () => {
         .set('Authorization', `Bearer ${user.token}`);
       expect(plain.status).toBe(403);
 
-      const res = await request(app)
-        .get('/api/admin/crypto/unmatched')
-        .set('Authorization', `Bearer ${adminToken}`);
-      expect(res.status).toBe(200);
-      expect(res.body.transfers.some(t => t.payer_address === payer && t.amount_units === '1')).toBe(true);
+      // Unmatched transfers from earlier runs stay open and sort first, so page through the list
+      // rather than assume the new one is on the first page.
+      let found = false;
+      for (let offset = 0; !found; offset += 100) {
+        const res = await request(app)
+          .get(`/api/admin/crypto/unmatched?limit=100&offset=${offset}`)
+          .set('Authorization', `Bearer ${adminToken}`);
+        expect(res.status).toBe(200);
+        found = res.body.transfers.some(t => t.payer_address === payer && t.amount_units === '1');
+        if (res.body.transfers.length < 100) break;
+      }
+      expect(found).toBe(true);
 
       await db.query('DELETE FROM users WHERE id = $1', [admin.id]);
     });
