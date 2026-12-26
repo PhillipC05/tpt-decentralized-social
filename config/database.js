@@ -215,7 +215,93 @@ async function createTables() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
     `,
-    `CREATE INDEX IF NOT EXISTS ipfs_jobs_due_idx ON ipfs_jobs (next_attempt_at) WHERE done_at IS NULL`
+    `CREATE INDEX IF NOT EXISTS ipfs_jobs_due_idx ON ipfs_jobs (next_attempt_at) WHERE done_at IS NULL`,
+    // Idempotency for provider webhooks and captures: each provider event grants at most once
+    `
+    CREATE TABLE IF NOT EXISTS payment_events (
+      provider VARCHAR(20) NOT NULL,
+      ref VARCHAR(200) NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (provider, ref)
+    )
+    `,
+    // The platform's own signing key for verifiable credentials (private key encrypted at rest)
+    `
+    CREATE TABLE IF NOT EXISTS platform_keys (
+      name VARCHAR(50) PRIMARY KEY,
+      did VARCHAR(100) NOT NULL,
+      private_key_encrypted TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `,
+    // Governance: proposals are created by admins; each verified user votes once while it is open
+    `
+    CREATE TABLE IF NOT EXISTS proposals (
+      id SERIAL PRIMARY KEY,
+      title VARCHAR(200) NOT NULL,
+      body TEXT NOT NULL,
+      created_by INTEGER REFERENCES users(id),
+      opens_at TIMESTAMPTZ NOT NULL,
+      closes_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `,
+    `
+    CREATE TABLE IF NOT EXISTS votes (
+      proposal_id INTEGER NOT NULL REFERENCES proposals(id),
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      choice VARCHAR(10) NOT NULL CHECK (choice IN ('yes', 'no', 'abstain')),
+      cast_at TIMESTAMPTZ DEFAULT NOW(),
+      PRIMARY KEY (proposal_id, user_id)
+    )
+    `,
+    // End-to-end encryption: the server holds only public keys and ciphertext envelopes
+    `
+    CREATE TABLE IF NOT EXISTS e2e_public_keys (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      public_key JSONB NOT NULL,
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `,
+    `
+    CREATE TABLE IF NOT EXISTS e2e_messages (
+      id SERIAL PRIMARY KEY,
+      sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      sender_public_key JSONB NOT NULL,
+      ciphertext TEXT NOT NULL,
+      iv VARCHAR(32) NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `,
+    `CREATE INDEX IF NOT EXISTS e2e_messages_recipient_idx ON e2e_messages (recipient_id, created_at)`,
+    `CREATE INDEX IF NOT EXISTS e2e_messages_sender_idx ON e2e_messages (sender_id, created_at)`,
+    // User-controlled profile (identity data the user chooses to publish) and enterprise branding
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS profile JSONB NOT NULL DEFAULT '{}'::jsonb`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS branding JSONB`,
+    // Record of admin actions that change other accounts
+    `
+    CREATE TABLE IF NOT EXISTS admin_audit (
+      id SERIAL PRIMARY KEY,
+      actor_id INTEGER NOT NULL REFERENCES users(id),
+      action VARCHAR(50) NOT NULL,
+      target_user_id INTEGER,
+      detail JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `,
+    // Daily Merkle root over the content hashes of that day's public posts
+    `
+    CREATE TABLE IF NOT EXISTS anchors (
+      day DATE PRIMARY KEY,
+      root VARCHAR(64) NOT NULL,
+      leaf_count INTEGER NOT NULL,
+      -- The anchored content hashes. Kept so proofs still work after an account deletes its posts;
+      -- they are SHA-256 digests, not content.
+      leaves JSONB NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+    `
   ];
 
   // Several processes (e.g. parallel test workers) may start at once. Concurrent

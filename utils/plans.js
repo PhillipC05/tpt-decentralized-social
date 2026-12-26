@@ -47,4 +47,17 @@ async function currentPlan(userId) {
   return { plan: result.rows[0].plan, status: result.rows[0].status };
 }
 
-module.exports = { PLANS, PAID_PLAN_KEYS, PERIOD_DAYS, ENTITLED_STATUSES, ENTITLED_PERIOD_SQL, currentPlan };
+/**
+ * USD price of a one-time period for PayPal and Paddle: monthly is the plan's price, annual is
+ * ten months' price (the same rule as the USDC prices). Returns a string with two decimals.
+ * @returns {string|null} null for plans that cannot be bought
+ */
+function usdPriceFor(plan, period) {
+  const p = PLANS[plan];
+  if (!p || !PAID_PLAN_KEYS.includes(plan) || p.priceUsd === null) return null;
+  if (period === 'monthly') return p.priceUsd.toFixed(2);
+  if (period === 'annual') return (p.priceUsd * 10).toFixed(2);
+  return null;
+}
+
+module.exports = { PLANS, PAID_PLAN_KEYS, PERIOD_DAYS, ENTITLED_STATUSES, ENTITLED_PERIOD_SQL, currentPlan, usdPriceFor };

@@ -73,6 +73,27 @@ function generateDidKeyPair() {
   };
 }
 
+/** Ed25519 signature over `data` with a PKCS#8 DER private key (base64, as generateDidKeyPair returns). */
+function signWithPrivateKey(privateKeyDerBase64, data) {
+  const key = crypto.createPrivateKey({
+    key: Buffer.from(privateKeyDerBase64, 'base64'),
+    format: 'der',
+    type: 'pkcs8'
+  });
+  return crypto.sign(null, data, key);
+}
+
+/** True if `signature` is a valid Ed25519 signature over `data` by the key in `did`. */
+function verifyWithDid(did, data, signature) {
+  const raw = publicKeyFromDid(did);
+  const key = crypto.createPublicKey({
+    key: Buffer.concat([ED25519_SPKI_PREFIX, raw]),
+    format: 'der',
+    type: 'spki'
+  });
+  return crypto.verify(null, data, key, signature);
+}
+
 /** W3C DID document for a did:key identifier. */
 function didDocument(did) {
   const multibase = did.slice('did:key:'.length);
@@ -100,5 +121,7 @@ module.exports = {
   didFromPublicKey,
   publicKeyFromDid,
   generateDidKeyPair,
+  signWithPrivateKey,
+  verifyWithDid,
   didDocument
 };
