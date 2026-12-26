@@ -14,6 +14,7 @@ const { router: paypalRoutes, handlePaypalWebhook } = require('./routes/paypal')
 const { router: paddleRoutes, handlePaddleWebhook } = require('./routes/paddle');
 const credentialsRoutes = require('./routes/credentials');
 const governanceRoutes = require('./routes/governance');
+const e2eRoutes = require('./routes/e2e');
 const anchorRoutes = require('./routes/anchors');
 const { corsHeaders } = require('./utils/auth');
 
@@ -50,6 +51,7 @@ app.use('/api/payments/paddle', paddleRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/credentials', credentialsRoutes);
 app.use('/api/governance', governanceRoutes);
+app.use('/api/e2e', e2eRoutes);
 app.use('/api/anchors', anchorRoutes);
 app.use('/api/account', accountRoutes);
 
