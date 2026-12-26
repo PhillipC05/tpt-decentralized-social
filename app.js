@@ -13,6 +13,8 @@ const { router: paymentsRoutes, handleWebhook } = require('./routes/payments');
 const { router: paypalRoutes, handlePaypalWebhook } = require('./routes/paypal');
 const { router: paddleRoutes, handlePaddleWebhook } = require('./routes/paddle');
 const credentialsRoutes = require('./routes/credentials');
+const governanceRoutes = require('./routes/governance');
+const anchorRoutes = require('./routes/anchors');
 const { corsHeaders } = require('./utils/auth');
 
 const app = express();
@@ -47,6 +49,8 @@ app.post('/api/payments/paypal/webhook', handlePaypalWebhook);
 app.use('/api/payments/paddle', paddleRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/credentials', credentialsRoutes);
+app.use('/api/governance', governanceRoutes);
+app.use('/api/anchors', anchorRoutes);
 app.use('/api/account', accountRoutes);
 
 // Machine-readable API description (see docs/openapi.json)
